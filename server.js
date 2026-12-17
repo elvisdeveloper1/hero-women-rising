@@ -10,6 +10,8 @@ import contentRoutes from "./routes/contentRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import donationRoutes from "./routes/donationRoutes.js";
 import pool from "./config/database.js";
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 if (!process.env.JWT_SECRET) {
   console.error(
@@ -77,10 +79,15 @@ app.use("/api/content", contentRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/donations", donationRoutes);
 
-const path = require('path');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// Erekana amadosiye ya React avuye muri folder ya dist
 app.use(express.static(path.join(__dirname, 'dist')));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+});
+
 
 // Ibindi byose bitari /api bibyerekeze kuri React
 app.get('*', (req, res) => {
