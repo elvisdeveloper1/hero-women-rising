@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -10,8 +10,8 @@ import contentRoutes from "./routes/contentRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import donationRoutes from "./routes/donationRoutes.js";
 import pool from "./config/database.js";
-import path from 'path';
-import { fileURLToPath } from 'url';
+import path from "path";
+import { fileURLToPath } from "url";
 
 if (!process.env.JWT_SECRET) {
   console.error(
@@ -35,6 +35,7 @@ app.disable("x-powered-by");
 
 app.use(
   helmet({
+    contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
@@ -47,8 +48,8 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
-    methods: ["GET", "POST", "PATCH", "PUT", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 app.use(express.json({ limit: "30mb" }));
@@ -79,22 +80,19 @@ app.use("/api/content", contentRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/donations", donationRoutes);
 
+// Niba hari /api route itabaho, itange JSON 404
+app.use("/api", (req, res) => {
+  return res.status(404).json({ message: "API route not found." });
+});
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use(express.static(path.join(__dirname, 'dist')));
-
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
+app.use(express.static(path.join(__dirname, "dist")));
 
 // Ibindi byose bitari /api bibyerekeze kuri React
 app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
-
-app.use((req, res) => {
-  return res.status(404).json({ message: "Route not found." });
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
 
 app.use((error, req, res, next) => {
@@ -118,16 +116,13 @@ async function start() {
     await connection.ping();
     connection.release();
 
-    app.listen(port, () => {
-      console.log(`HWR-RW API running at http://localhost:${port}`);
+    app.listen(port, "0.0.0.0", () => {
+      console.log(`HWR-RW API running on port ${port}`);
       console.log(`Allowed frontend origins: ${allowedOrigins.join(", ")}`);
     });
   } catch (error) {
-    console.error("Could not connect to MySQL through XAMPP.");
+    console.error("Could not connect to MySQL database.");
     console.error(error.message);
-    console.error(
-      "Start MySQL in XAMPP, import backend/sql/schema.sql, and check backend/.env.",
-    );
     process.exit(1);
   }
 }
