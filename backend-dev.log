@@ -1,0 +1,18 @@
+
+> hwr-rw-backend@1.0.0 dev
+> node --watch server.js
+
+HWR-RW API running at http://localhost:5000
+Allowed frontend origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:4173, http://127.0.0.1:4173
+Restarting 'server.js'
+Waiting for graceful termination...
+Gracefully restarted 'server.js'
+HWR-RW API running at http://localhost:5000
+Allowed frontend origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:4173, http://127.0.0.1:4173
+Restarting 'server.js'
+Restarting 'server.js'
+Waiting for graceful termination...
+Gracefully restarted 'server.js'
+HWR-RW API running at http://localhost:5000
+Allowed frontend origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:4173, http://127.0.0.1:4173
+Completed running 'server.js'. Waiting for file changes before restarting...

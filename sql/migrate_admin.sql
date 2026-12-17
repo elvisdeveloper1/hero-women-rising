@@ -1,0 +1,58 @@
+﻿-- Run this after schema.sql if you already have the base tables.
+USE hero_women_rising_db;
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS role ENUM('user', 'admin') NOT NULL DEFAULT 'user'
+  AFTER password;
+
+CREATE TABLE IF NOT EXISTS site_content (
+  section VARCHAR(80) NOT NULL,
+  payload JSON NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_by INT UNSIGNED NULL,
+  PRIMARY KEY (section)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS photos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  label VARCHAR(180) NOT NULL,
+  caption VARCHAR(500) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  position INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  subject VARCHAR(180) NOT NULL,
+  message TEXT NOT NULL,
+  status ENUM('new', 'read') NOT NULL DEFAULT 'new',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS donations (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  donor_name VARCHAR(120) NOT NULL,
+  donor_email VARCHAR(255) NOT NULL,
+  amount DECIMAL(12,2) NULL,
+  currency VARCHAR(10) NOT NULL DEFAULT 'USD',
+  method VARCHAR(60) NOT NULL,
+  reference VARCHAR(120) NULL,
+  message TEXT NULL,
+  status ENUM('pending', 'confirmed') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
