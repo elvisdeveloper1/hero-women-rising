@@ -2,10 +2,15 @@ import jwt from "jsonwebtoken";
 import { SESSION_COOKIE, SESSION_MAX_AGE_MS } from "./constants.js";
 
 function cookieOptions() {
+  const isHosted =
+    process.env.NODE_ENV === "production" ||
+    process.env.RENDER === "true" ||
+    Boolean(process.env.RENDER_EXTERNAL_URL);
+
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: isHosted,
+    sameSite: isHosted ? "none" : "lax",
     path: "/",
   };
 }
