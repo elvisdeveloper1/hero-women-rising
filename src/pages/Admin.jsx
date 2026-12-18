@@ -1,31 +1,32 @@
-                  value={form.password}
-                  onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                  placeholder="Leave blank to keep the current password"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-100"
-                />
-              </label>
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Button from "../components/common/Button";
+import Icon from "../components/common/Icon";
+import { useAuth } from "../context/AuthContext";
+import { useSite } from "../context/SiteContext";
+import { useToast } from "../context/toast";
+import usePageMeta from "../hooks/usePageMeta";
+import { adminApi } from "../lib/api";
+import { SITE_PHOTO_LIBRARY } from "../data/sitePhotos";
 
-              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={closeEditor}
-                  disabled={saving}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800 disabled:opacity-50"
-                >
-                  {saving ? "Saving..." : "Save changes"}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-    </div>
-  );
-}
+const sections = [
+  { id: "overview", label: "Overview", icon: "menu" },
+  { id: "users", label: "Users", icon: "users" },
+  { id: "messages", label: "Support messages", icon: "mail" },
+  { id: "donations", label: "Donations", icon: "heart" },
+  { id: "content", label: "Site content", icon: "book" },
+  { id: "photos", label: "Gallery photos", icon: "camera" },
+];
+
+function Field({ label, value, onChange, multiline = false }) {
+  const Tag = multiline ? "textarea" : "input";
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-ink/45">
+        {label}
+      </span>
+      <Tag
+        value={value || ""}
+        onChange={(event) => onChange(event.target.value)}
+        rows={multiline ? 4 : undefined}
+        className="block w-full border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
